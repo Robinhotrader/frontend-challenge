@@ -1,0 +1,32 @@
+import { api } from "@/lib/api"
+import type { CartResponse, CatalogResponse, CatalogSearch, Collector, MockDatabase, Nft, Order, Wallet } from "@/lib/types"
+
+export const services = {
+  catalog: async (search: CatalogSearch, signal?: AbortSignal) => (await api.get<CatalogResponse>("/nfts", { params: search, signal })).data,
+  nft: async (id: string) => (await api.get<{ nft: Nft }>(`/nfts/${id}`)).data,
+  session: async () => (await api.get<{ user: Collector }>("/session")).data,
+  login: async (email: string, password: string) => (await api.post<{ accessToken: string; user: Collector }>("/auth/login", { email, password })).data,
+  register: async (name: string, email: string, password: string) => (await api.post<{ user: Collector }>("/auth/register", { name, email, password })).data,
+  logout: async () => api.post("/auth/logout"),
+  cart: async () => (await api.get<CartResponse>("/cart")).data,
+  addCartItem: async (nftId: string, quantity = 1) => (await api.post<CartResponse>("/cart/items", { nftId, quantity })).data,
+  updateCartItem: async (nftId: string, quantity: number) => (await api.patch<CartResponse>(`/cart/items/${nftId}`, { quantity })).data,
+  removeCartItem: async (nftId: string) => (await api.delete<CartResponse>(`/cart/items/${nftId}`)).data,
+  applyCoupon: async (code: string) => (await api.post<CartResponse>("/cart/coupon", { code })).data,
+  removeCoupon: async () => (await api.delete<CartResponse>("/cart/coupon")).data,
+  quote: async () => (await api.post<{ subtotalEth: string; discountEth: string; networkFeeEth: string; totalEth: string; couponCode: string | null; version: number; expiresAt: string }>("/checkout/quote", {})).data,
+  favorites: async () => (await api.get<{ ids: string[] }>("/favorites")).data,
+  addFavorite: async (id: string) => (await api.post<{ ids: string[] }>(`/favorites/${id}`)).data,
+  removeFavorite: async (id: string) => (await api.delete<{ ids: string[] }>(`/favorites/${id}`)).data,
+  wallets: async () => (await api.get<{ wallets: Wallet[] }>("/wallets")).data,
+  createWallet: async (wallet: Pick<Wallet, "name" | "address" | "network">) => (await api.post<{ wallets: Wallet[] }>("/wallets", wallet)).data,
+  updateWallet: async (id: string, values: Partial<Wallet>) => (await api.patch<{ wallets: Wallet[] }>(`/wallets/${id}`, values)).data,
+  deleteWallet: async (id: string) => (await api.delete<{ wallets: Wallet[] }>(`/wallets/${id}`)).data,
+  profile: async () => (await api.get<{ user: Collector }>("/profile")).data,
+  updateProfile: async (values: Pick<Collector, "name" | "email" | "avatar">) => (await api.patch<{ user: Collector }>("/profile", values)).data,
+  changePassword: async (currentPassword: string, newPassword: string) => api.patch("/profile/password", { currentPassword, newPassword }),
+  createOrder: async (walletId: string, network: string, idempotencyKey: string, customerName: string, customerEmail: string) => (await api.post<{ order: Order; recovered: boolean }>("/orders", { walletId, network, customerName, email: customerEmail }, { headers: { "Idempotency-Key": idempotencyKey } })).data,
+  order: async (id: string) => (await api.get<{ order: Order }>(`/orders/${id}`)).data,
+  scenario: async (scenario: MockDatabase["scenario"]) => api.patch("/dev/scenario", { scenario }),
+  reset: async () => api.post("/dev/reset"),
+}

@@ -1,0 +1,21 @@
+{
+  "version": "13.6.0",
+  "baseUrl": "http://127.0.0.1:4174",
+  "routes": [
+    { "name": "home", "path": "/" },
+    { "name": "nft-detail", "path": "/nft/nft-001" }
+  ],
+  "profiles": ["mobile", "desktop"],
+  "runsPerPageAndProfile": 3,
+  "categories": ["performance", "accessibility", "best-practices", "seo"],
+  "targets": {
+    "performance": 90,
+    "accessibility": 95,
+    "best-practices": 95,
+    "seo": 90
+  },
+  "metrics": ["largest-contentful-paint", "cumulative-layout-shift", "total-blocking-time"],
+  "reportDirectory": "reports/lighthouse",
+  "previewPort": 4174,
+  "throttling": "Lighthouse default mobile simulation; desktop preset without mobile emulation"
+}

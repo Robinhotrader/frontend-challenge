@@ -1,0 +1,70 @@
+{
+  "configuration": {
+    "version": "13.6.0",
+    "baseUrl": "http://127.0.0.1:4174",
+    "routes": [
+      {
+        "name": "home",
+        "path": "/"
+      },
+      {
+        "name": "nft-detail",
+        "path": "/nft/nft-001"
+      }
+    ],
+    "profiles": [
+      "mobile",
+      "desktop"
+    ],
+    "runsPerPageAndProfile": 3,
+    "categories": [
+      "performance",
+      "accessibility",
+      "best-practices",
+      "seo"
+    ],
+    "targets": {
+      "performance": 90,
+      "accessibility": 95,
+      "best-practices": 95,
+      "seo": 90
+    },
+    "metrics": [
+      "largest-contentful-paint",
+      "cumulative-layout-shift",
+      "total-blocking-time"
+    ],
+    "reportDirectory": "reports/lighthouse",
+    "previewPort": 4174,
+    "throttling": "Lighthouse default mobile simulation; desktop preset without mobile emulation"
+  },
+  "environment": {
+    "date": "2026-11-24T20:41:26.807Z",
+    "operatingSystem": "Windows_NT 10.0.26200 (x64)",
+    "node": "v24.12.0",
+    "lighthouse": "13.6.0 requested by config",
+    "chromePath": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+    "chrome": "Google Chrome 158.0.8127.88",
+    "build": "npm run build; npm run preview; MSW enabled by default",
+    "baseUrl": "http://127.0.0.1:4174"
+  },
+  "runs": [
+    {
+      "route": "home",
+      "profile": "mobile",
+      "run": 1,
+      "url": "http://127.0.0.1:4174/",
+      "status": "failed",
+      "error": "O npm não conseguiu baixar Lighthouse: ERR_SSL_CIPHER_OPERATION_FAILED (falha TLS do ambiente)."
+    }
+  ],
+  "medians": {
+    "home-mobile": {
+      "categories": {},
+      "metrics": {}
+    }
+  },
+  "thresholdResults": {},
+  "complete": false,
+  "error": "O npm não conseguiu baixar Lighthouse: ERR_SSL_CIPHER_OPERATION_FAILED (falha TLS do ambiente)."
+}
