@@ -1,4 +1,6 @@
 # KURIO — Marketplace de NFTs
+Projeto localizado no link
+https://frontend-challenge-three-dusky.vercel.app/
 
 Implementação demonstrativa do desafio Frontend da Jungle Gaming. A interface, o catálogo, as contas e as compras usam dados fictícios: nenhuma carteira real é conectada e nenhuma transação blockchain é enviada.
 
