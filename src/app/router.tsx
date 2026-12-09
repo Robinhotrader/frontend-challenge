@@ -12,6 +12,7 @@ const OrderStatusPage = lazyRouteComponent(() => import("@/pages/checkout-pages"
 const LoginPage = lazyRouteComponent(() => import("@/pages/auth-pages"), "LoginPage")
 const RegisterPage = lazyRouteComponent(() => import("@/pages/auth-pages"), "RegisterPage")
 const ProfilePage = lazyRouteComponent(() => import("@/pages/account-pages"), "ProfilePage")
+const PurchasesPage = lazyRouteComponent(() => import("@/pages/account-pages"), "PurchasesPage")
 const WalletsPage = lazyRouteComponent(() => import("@/pages/account-pages"), "WalletsPage")
 
 const rootRoute = createRootRoute({
@@ -56,9 +57,10 @@ const orderRoute = createRoute({ getParentRoute: () => rootRoute, path: "/orders
 const loginRoute = createRoute({ getParentRoute: () => rootRoute, path: "/login", validateSearch: validateLoginSearch, component: LoginPage })
 const registerRoute = createRoute({ getParentRoute: () => rootRoute, path: "/register", component: RegisterPage })
 const profileRoute = createRoute({ getParentRoute: () => rootRoute, path: "/profile", beforeLoad: requireCollector, component: ProfilePage })
+const purchasesRoute = createRoute({ getParentRoute: () => rootRoute, path: "/purchases", beforeLoad: requireCollector, component: PurchasesPage })
 const walletsRoute = createRoute({ getParentRoute: () => rootRoute, path: "/wallets", beforeLoad: requireCollector, component: WalletsPage })
 
-const routeTree = rootRoute.addChildren([indexRoute, detailRoute, cartRoute, checkoutRoute, orderRoute, loginRoute, registerRoute, profileRoute, walletsRoute])
+const routeTree = rootRoute.addChildren([indexRoute, detailRoute, cartRoute, checkoutRoute, orderRoute, loginRoute, registerRoute, profileRoute, purchasesRoute, walletsRoute])
 
 export const router = createRouter({ routeTree, defaultPreload: "intent", scrollRestoration: true })
 

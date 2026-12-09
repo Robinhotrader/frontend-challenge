@@ -59,6 +59,7 @@ O cupom `JUNGLE10` dá 10% de desconto e `WELCOME5` dá 5%; `INVALIDO` demonstra
 3. Aplique um cupom no carrinho. Quantidades, estoque, subtotal, desconto, taxa e total são recalculados pela API simulada.
 4. Faça login, abra o pagamento, selecione uma carteira fictícia, conecte-a, revise os valores e confirme o pedido.
 5. O recibo só aparece após a confirmação simulada. Em falha ou recusa, os itens permanecem disponíveis para nova tentativa.
+6. Em **Perfil → Compras**, consulte os pedidos da conta, seus itens, valores e estado da simulação.
 
 ## Comandos
 
@@ -95,7 +96,7 @@ Metas: Performance ≥ 90, Accessibility ≥ 95, Best Practices ≥ 95 e SEO ≥
 
 ## Deploy
 
-O projeto tem `vercel.json` para direcionar rotas da aplicação para `index.html`, permitindo abrir e atualizar detalhes, perfil e recibos diretamente. O comando `npm run build` gera `dist/`. Na Vercel, selecione Vite, use `npm run build` como comando de build e `dist` como pasta de saída. Mantenha `VITE_ENABLE_MOCKS=true` no deploy demonstrativo.
+O projeto tem `vercel.json` para direcionar rotas da aplicação para `index.html`, permitindo abrir e atualizar detalhes, perfil, compras e recibos diretamente. O comando `npm run build` gera `dist/`. Na Vercel, selecione Vite, use `npm run build` como comando de build e `dist` como pasta de saída. Mantenha `VITE_ENABLE_MOCKS=true` no deploy demonstrativo.
 
 ## Decisões e limitações conhecidas
 

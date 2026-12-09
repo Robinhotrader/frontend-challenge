@@ -19,6 +19,7 @@ function createIdempotencyKey() {
 
 function CheckoutPage() {
   const navigate = useNavigate()
+  const queryClient = useQueryClient()
   const owner = getCachedCollector()?.id ?? getVisitorId()
   const cartKey = ["cart", owner]
   const cart = useQuery({ queryKey: cartKey, queryFn: services.cart })
@@ -57,6 +58,7 @@ function CheckoutPage() {
     onSuccess: (result) => {
       sessionStorage.removeItem(idempotencyStorageKey)
       setRecovering(false)
+      void queryClient.invalidateQueries({ queryKey: ["orders"] })
       void navigate({ to: "/orders/$orderId", params: { orderId: result.order.id } })
     },
     onError: (error) => {
@@ -178,6 +180,9 @@ function OrderStatusPage() {
   useEffect(() => {
     if (order?.status === "confirmed") {
       void queryClient.invalidateQueries({ queryKey: ["cart"] })
+    }
+    if (order && order.status !== "pending") {
+      void queryClient.invalidateQueries({ queryKey: ["orders"] })
     }
   }, [order?.status, queryClient])
 

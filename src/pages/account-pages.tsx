@@ -1,12 +1,22 @@
 import { useState, type FormEvent } from "react"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
-import { Check, Edit3, Plus, ShieldCheck, Trash2, WalletCards } from "lucide-react"
+import { ArrowUpRight, Check, Edit3, Plus, ShieldCheck, Trash2, WalletCards } from "lucide-react"
 import NftCard from "@/components/nft-card"
 import { getApiError } from "@/lib/api"
 import { services } from "@/lib/services"
 import { getCachedCollector, saveCachedCollector } from "@/lib/session"
-import type { NetworkName, Wallet } from "@/lib/types"
+import type { NetworkName, Order, Wallet } from "@/lib/types"
+
+const orderStatusLabels: Record<Order["status"], string> = {
+  pending: "Em processamento",
+  confirmed: "Concluída",
+  rejected: "Recusada",
+}
+
+function formatOrderDate(value: string) {
+  return new Intl.DateTimeFormat("pt-BR", { dateStyle: "medium", timeStyle: "short" }).format(new Date(value))
+}
 
 function ProfilePage() {
   const queryClient = useQueryClient()
@@ -72,12 +82,13 @@ function ProfilePage() {
 
   return (
     <main className="page-wrap account-page">
-      <div className="page-heading"><p className="section-eyebrow">Área do colecionador</p><h1>Meu perfil</h1><p>Seus dados, favoritos e atividade da conta.</p></div>
+      <div className="page-heading"><p className="section-eyebrow">Área do colecionador</p><h1>Meu perfil</h1><p>Seus dados, favoritos, compras e segurança da conta.</p></div>
       <div className="account-layout">
         <aside className="account-nav" aria-label="Menu da conta">
           <div className="account-identity"><span className="account-avatar">{user.avatar}</span><div><strong>{user.name}</strong><span>{user.email}</span></div></div>
           <Link className="account-nav__link is-active" to="/profile">Perfil</Link>
           <Link className="account-nav__link" to="/wallets">Carteiras</Link>
+          <Link className="account-nav__link" to="/purchases">Compras</Link>
           <Link className="account-nav__link" to="/cart">Carrinho</Link>
         </aside>
         <div className="account-content">
@@ -103,6 +114,63 @@ function ProfilePage() {
           <section className="account-card" aria-labelledby="favorites-title">
             <div className="account-card__heading"><div><p className="section-eyebrow">Sua lista</p><h2 id="favorites-title">NFTs favoritos</h2></div><span>{favoriteIds.data?.ids.length ?? 0} salvos</span></div>
             {savedItems.isPending && favoriteIds.data?.ids.length ? <div className="inline-loading" role="status">Carregando favoritos…</div> : savedItems.data?.length ? <div className="nft-grid nft-grid--three">{savedItems.data.map((nft) => <NftCard key={nft.id} nft={nft} favorite onToggleFavorite={(id) => removeFavorite.mutate(id)} />)}</div> : <p className="muted-copy">Seus NFTs favoritos aparecerão aqui.</p>}
+          </section>
+        </div>
+      </div>
+    </main>
+  )
+}
+
+function PurchasesPage() {
+  const user = getCachedCollector()
+  const userId = user?.id ?? "anonymous"
+  const orders = useQuery({
+    queryKey: ["orders", userId],
+    queryFn: services.orders,
+    retry: false,
+    refetchOnMount: "always",
+    refetchInterval: (query) => query.state.data?.orders.some((order) => order.status === "pending") ? 700 : false,
+  })
+  const orderList = orders.data?.orders ?? []
+
+  if (orders.isPending) return <main className="page-wrap"><div className="inline-loading" role="status">Carregando compras…</div></main>
+  if (orders.isError) return <main className="page-wrap"><div className="state-panel" role="alert"><h1>Não conseguimos carregar suas compras</h1><p>{getApiError(orders.error)}</p><button className="secondary-button" type="button" onClick={() => void orders.refetch()}>Tentar novamente</button></div></main>
+
+  return (
+    <main className="page-wrap account-page">
+      <div className="page-heading"><p className="section-eyebrow">Área do colecionador</p><h1>Compras realizadas</h1><p>Consulte seus pedidos, itens e comprovantes da demonstração.</p></div>
+      <div className="account-layout">
+        <aside className="account-nav" aria-label="Menu da conta">
+          <div className="account-identity"><span className="account-avatar">{user?.avatar}</span><div><strong>{user?.name}</strong><span>{user?.email}</span></div></div>
+          <Link className="account-nav__link" to="/profile">Perfil</Link>
+          <Link className="account-nav__link" to="/wallets">Carteiras</Link>
+          <Link className="account-nav__link is-active" to="/purchases">Compras</Link>
+          <Link className="account-nav__link" to="/cart">Carrinho</Link>
+        </aside>
+        <div className="account-content">
+          <section className="account-card" aria-labelledby="purchase-history-title">
+            <div className="account-card__heading"><div><p className="section-eyebrow">Histórico</p><h2 id="purchase-history-title">Seus pedidos</h2></div><span>{orderList.length} {orderList.length === 1 ? "pedido" : "pedidos"}</span></div>
+            {orderList.length ? (
+              <div className="purchase-history__list">
+                {orderList.map((order) => (
+                  <article className="purchase-order" key={order.id}>
+                    <div className="purchase-order__top">
+                      <div className="purchase-order__heading"><h3>Pedido {order.id.slice(-8).toUpperCase()}</h3><span>{formatOrderDate(order.createdAt)} · {order.network}</span></div>
+                      <span className={`purchase-status purchase-status--${order.status}`}>{orderStatusLabels[order.status]}</span>
+                    </div>
+                    <ul className="purchase-order__items">
+                      {order.items.map((item) => <li key={item.nftId}><span>{item.quantity} × {item.name}</span><strong>{item.lineTotalEth} ETH</strong></li>)}
+                    </ul>
+                    <div className="purchase-order__footer">
+                      <div className="purchase-order__total"><span>Total</span><strong>{order.totalEth} ETH</strong></div>
+                      <Link className="purchase-order__link" to="/orders/$orderId" params={{ orderId: order.id }}>Ver pedido <ArrowUpRight size={15} aria-hidden="true" /></Link>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            ) : (
+              <div className="empty-purchases" role="status"><p>Suas compras aparecerão aqui depois que um pedido for criado.</p><Link className="hero-cta" to="/">Explorar NFTs<ArrowUpRight size={15} aria-hidden="true" /></Link></div>
+            )}
           </section>
         </div>
       </div>
@@ -148,7 +216,7 @@ function WalletsPage() {
     <main className="page-wrap account-page">
       <div className="page-heading"><p className="section-eyebrow">Conta do colecionador</p><h1>Minhas carteiras</h1><p>Cadastre e escolha carteiras fictícias para os pagamentos de demonstração.</p></div>
       <div className="account-layout">
-        <aside className="account-nav" aria-label="Menu da conta"><div className="account-identity"><span className="account-avatar">{getCachedCollector()?.avatar}</span><div><strong>{getCachedCollector()?.name}</strong><span>{getCachedCollector()?.email}</span></div></div><Link className="account-nav__link" to="/profile">Perfil</Link><Link className="account-nav__link is-active" to="/wallets">Carteiras</Link></aside>
+        <aside className="account-nav" aria-label="Menu da conta"><div className="account-identity"><span className="account-avatar">{getCachedCollector()?.avatar}</span><div><strong>{getCachedCollector()?.name}</strong><span>{getCachedCollector()?.email}</span></div></div><Link className="account-nav__link" to="/profile">Perfil</Link><Link className="account-nav__link is-active" to="/wallets">Carteiras</Link><Link className="account-nav__link" to="/purchases">Compras</Link><Link className="account-nav__link" to="/cart">Carrinho</Link></aside>
         <div className="account-content">
           <section className="account-card" aria-labelledby="wallet-list-title"><div className="account-card__heading"><div><p className="section-eyebrow">Endereços</p><h2 id="wallet-list-title">Carteiras cadastradas</h2></div><span>{list.length} carteiras</span></div>
             {list.length ? <div className="wallet-list">{list.map((wallet) => (
@@ -182,4 +250,4 @@ function WalletsPage() {
   )
 }
 
-export { ProfilePage, WalletsPage }
+export { ProfilePage, PurchasesPage, WalletsPage }

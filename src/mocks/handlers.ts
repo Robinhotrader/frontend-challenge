@@ -46,6 +46,11 @@ function publicUser(user: MockUser): Collector {
   return { id: user.id, name: user.name, email: user.email, avatar: user.avatar }
 }
 
+function ownsOrder(order: Order, user: Collector): boolean {
+  if (order.ownerId) return order.ownerId === user.id
+  return order.customerEmail.trim().toLowerCase() === user.email.toLowerCase()
+}
+
 function unauthorized() {
   return HttpResponse.json({ code: "UNAUTHENTICATED", message: "Entre para continuar." }, { status: 401 })
 }
@@ -388,6 +393,17 @@ export const handlers = [
     })
   }),
 
+  http.get("/api/orders", async ({ request }) => {
+    const database = await readMockDatabase()
+    const user = getUser(request, database)
+    if (!user) return unauthorized()
+    if (database.scenario === "network-error") return HttpResponse.error()
+    const orders = Object.values(database.orders)
+      .filter((order) => ownsOrder(order, user))
+      .sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt))
+    return HttpResponse.json({ orders })
+  }),
+
   http.post("/api/orders", async ({ request }) => {
     const user = getUser(request, await readMockDatabase())
     if (!user) return unauthorized()
@@ -411,6 +427,7 @@ export const handlers = [
     const orderId = `order-${crypto.randomUUID()}`
     const order: Order = {
       id: orderId,
+      ownerId: user.id,
       status: "pending",
       transactionReference: "",
       items: cart.items.map(({ nftId, quantity, nft, lineTotalEth }) => ({ nftId, quantity, name: nft.name, priceEth: nft.priceEth, lineTotalEth })),
@@ -441,7 +458,9 @@ export const handlers = [
     const user = getUser(request, database)
     if (!user) return unauthorized()
     const order = database.orders[String(params.id)]
-    return order ? HttpResponse.json({ order }) : HttpResponse.json({ code: "NOT_FOUND", message: "Pedido não encontrado." }, { status: 404 })
+    return order && ownsOrder(order, user)
+      ? HttpResponse.json({ order })
+      : HttpResponse.json({ code: "NOT_FOUND", message: "Pedido não encontrado." }, { status: 404 })
   }),
 
   http.get("/api/profile", async ({ request }) => {

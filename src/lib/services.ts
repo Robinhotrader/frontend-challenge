@@ -26,6 +26,7 @@ export const services = {
   updateProfile: async (values: Pick<Collector, "name" | "email" | "avatar">) => (await api.patch<{ user: Collector }>("/profile", values)).data,
   changePassword: async (currentPassword: string, newPassword: string) => api.patch("/profile/password", { currentPassword, newPassword }),
   createOrder: async (walletId: string, network: string, idempotencyKey: string, customerName: string, customerEmail: string) => (await api.post<{ order: Order; recovered: boolean }>("/orders", { walletId, network, customerName, email: customerEmail }, { headers: { "Idempotency-Key": idempotencyKey } })).data,
+  orders: async () => (await api.get<{ orders: Order[] }>("/orders")).data,
   order: async (id: string) => (await api.get<{ order: Order }>(`/orders/${id}`)).data,
   scenario: async (scenario: MockDatabase["scenario"]) => api.patch("/dev/scenario", { scenario }),
   reset: async () => api.post("/dev/reset"),

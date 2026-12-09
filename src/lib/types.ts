@@ -54,6 +54,7 @@ export interface CartResponse {
 
 export interface Order {
   id: string
+  ownerId?: string
   status: OrderStatus
   transactionReference: string
   items: Array<CartLine & { name: string; priceEth: string; lineTotalEth: string }>

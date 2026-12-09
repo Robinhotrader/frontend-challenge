@@ -229,10 +229,11 @@
   max-width: 660px;
   margin: 0;
   color: #fff8f0;
-  font-size: clamp(2.75rem, 4.4vw, 4.5rem);
+  font-family: "Cascadia Mono", "Segoe UI Mono", Consolas, "Liberation Mono", monospace;
+  font-size: clamp(1.75rem, 3.4vw, 2.6875rem);
   font-weight: 700;
-  letter-spacing: -0.045em;
-  line-height: 1.06;
+  letter-spacing: 0;
+  line-height: 1.5;
 }
 
 .hero-banner h1 span {
@@ -468,7 +469,8 @@
 
   .hero-banner h1 {
     max-width: 720px;
-    font-size: clamp(3rem, 7.2vw, 4.75rem);
+    font-size: clamp(1.5rem, 5vw, 2.4rem);
+    line-height: 1.35;
   }
 
   .hero-art__canvas {
@@ -517,9 +519,8 @@
   }
 
   .hero-banner h1 {
-    font-size: clamp(2.4rem, 10.2vw, 3.4rem);
-    letter-spacing: -0.05em;
-    line-height: 1.04;
+    font-size: clamp(1.25rem, 6vw, 1.8rem);
+    line-height: 1.35;
   }
 
   .hero-description {
@@ -767,6 +768,26 @@ button:disabled { cursor: not-allowed; opacity: .56; }
 
 /* Account and wallet management */
 .account-layout { display: grid; grid-template-columns: 225px minmax(0, 1fr); align-items: start; gap: 23px; }.account-nav { position: sticky; top: 20px; display: grid; gap: 5px; padding: 15px; border: 1px solid var(--kurio-line); border-radius: 8px; background: rgb(255 255 255 / 2%); }.account-identity { display: flex; min-width: 0; align-items: center; gap: 10px; padding: 4px 0 15px; margin-bottom: 4px; border-bottom: 1px solid var(--kurio-line); }.account-avatar,.profile-large-avatar { display: grid; width: 39px; height: 39px; flex: 0 0 auto; place-items: center; border-radius: 50%; color: #23180f; background: #dda36e; font-size: .74rem; font-weight: 800; }.account-identity div { display: grid; min-width: 0; gap: 4px; }.account-identity strong { overflow: hidden; color: #f4e6d9; font-size: .75rem; text-overflow: ellipsis; white-space: nowrap; }.account-identity span:not(.account-avatar) { overflow: hidden; color: #a29286; font-size: .66rem; text-overflow: ellipsis; white-space: nowrap; }.account-nav__link { padding: 10px; border-radius: 5px; color: #c8b7aa; font-size: .77rem; text-decoration: none; }.account-nav__link:hover,.account-nav__link.is-active { color: #f3dfcb; background: rgb(232 154 84 / 10%); }.account-content { display: grid; min-width: 0; gap: 16px; }.account-card { min-width: 0; padding: 20px; border: 1px solid var(--kurio-line); border-radius: 8px; background: rgb(255 255 255 / 2%); }.account-card__heading { display: flex; align-items: center; justify-content: space-between; gap: 15px; margin-bottom: 17px; color: #c8b7aa; font-size: .72rem; }.account-card__heading h2 { margin: 0; color: #fff5eb; font-size: 1rem; }.account-card__heading .section-eyebrow { margin-bottom: 5px; }.profile-large-avatar { width: 45px; height: 45px; color: #1b1710; background: #a6bd9d; }.nft-grid--three .nft-card__art { aspect-ratio: 1.12; }.wallet-list { display: grid; }.wallet-row { display: grid; grid-template-columns: 38px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 13px 0; border-top: 1px solid rgb(239 222 206 / 8%); }.wallet-row__icon { display: grid; width: 36px; height: 36px; place-items: center; border-radius: 6px; color: var(--kurio-accent); background: rgb(232 154 84 / 9%); }.wallet-row__main { display: grid; min-width: 0; gap: 5px; color: #f2e1d3; font-size: .77rem; }.wallet-row__main > span { overflow: hidden; color: #a49387; font-size: .69rem; text-overflow: ellipsis; white-space: nowrap; }.wallet-row__actions { display: flex; align-items: center; gap: 9px; }.icon-text-button { display: grid; width: 31px; height: 31px; place-items: center; border: 1px solid transparent; border-radius: 4px; color: #c3afa0; background: transparent; cursor: pointer; }.icon-text-button:hover { border-color: var(--kurio-line); color: var(--kurio-accent); }.primary-badge { display: inline-flex; align-items: center; gap: 4px; margin-left: 7px; color: #9bd09a; font-size: .62rem; font-weight: 500; }.wallet-edit { display: grid; grid-template-columns: 1fr 1.5fr auto; align-items: end; gap: 8px; }.wallet-edit label { font-size: .68rem; }.wallet-edit input { min-height: 35px; padding: 7px; font-size: .7rem; }
+.purchase-history__list { display: grid; }
+.purchase-order { display: grid; gap: 14px; padding: 16px 0; border-top: 1px solid rgb(239 222 206 / 8%); }
+.purchase-order:first-child { padding-top: 0; border-top: 0; }
+.purchase-order__top,.purchase-order__footer { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+.purchase-order__heading { display: grid; min-width: 0; gap: 5px; }
+.purchase-order__heading h3 { margin: 0; color: #f4e6d9; font-size: .85rem; }
+.purchase-order__heading > span { color: #a49387; font-size: .69rem; }
+.purchase-status { flex: 0 0 auto; padding: 5px 9px; border: 1px solid transparent; border-radius: 999px; font-size: .64rem; font-weight: 650; }
+.purchase-status--confirmed { border-color: rgb(155 208 154 / 25%); color: #a9d8a6; background: rgb(155 208 154 / 8%); }
+.purchase-status--pending { border-color: rgb(232 154 84 / 28%); color: #edba7d; background: rgb(232 154 84 / 8%); }
+.purchase-status--rejected { border-color: rgb(220 112 96 / 28%); color: #e6a094; background: rgb(220 112 96 / 8%); }
+.purchase-order__items { display: grid; gap: 8px; margin: 0; padding: 12px 0; border-top: 1px solid rgb(239 222 206 / 6%); border-bottom: 1px solid rgb(239 222 206 / 6%); list-style: none; }
+.purchase-order__items li,.purchase-order__total { display: flex; align-items: center; justify-content: space-between; gap: 12px; color: #b7a69a; font-size: .73rem; }
+.purchase-order__items strong,.purchase-order__total strong { flex: 0 0 auto; color: #f2e1d3; font-size: .76rem; }
+.purchase-order__footer { flex-wrap: wrap; }
+.purchase-order__total { gap: 8px; }.purchase-order__total strong { color: #fff4e8; font-size: .86rem; }
+.purchase-order__link { display: inline-flex; align-items: center; gap: 5px; color: var(--kurio-accent); font-size: .73rem; text-decoration: none; }
+.purchase-order__link:hover { color: #ffc17f; }
+.empty-purchases { display: grid; justify-items: start; gap: 14px; padding: 9px 0 3px; }
+.empty-purchases p { margin: 0; color: var(--kurio-muted); font-size: .8rem; line-height: 1.6; }
 
 /* Footer and demos */
 .site-footer { padding: 28px max(32px, calc((100% - 1400px) / 2)) 16px; border-top: 1px solid var(--kurio-line); background: rgb(0 0 0 / 9%); scroll-margin-top: 24px; }.site-footer__top { display: flex; align-items: center; justify-content: space-between; gap: 22px; padding-bottom: 18px; }.site-footer__top > p { margin: 0; color: #a49488; font-size: .75rem; }.footer-links { display: flex; gap: 16px; }.footer-links a { color: #c7b5a8; font-size: .72rem; text-decoration: none; }.footer-links a:hover { color: var(--kurio-accent); }.demo-controls { max-width: 600px; margin: 4px auto 15px; border-top: 1px solid var(--kurio-line); border-bottom: 1px solid var(--kurio-line); color: #b5a497; font-size: .75rem; }.demo-controls summary { padding: 11px 0; cursor: pointer; }.demo-controls__body { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; padding: 0 0 13px; }.demo-controls__body label { display: grid; min-width: 210px; flex: 1; gap: 6px; }.demo-controls__body select { min-height: 36px; font-size: .73rem; }.demo-controls__body p { width: 100%; margin: 0; color: #a8d4a5; font-size: .7rem; }.site-footer__bottom { margin: 0; color: #807369; font-size: .65rem; text-align: center; }
@@ -807,7 +828,7 @@ button:disabled { cursor: not-allowed; opacity: .56; }
   .cart-line { grid-template-columns: 70px minmax(0, 1fr) 30px; gap: 10px; }
   .cart-line__image { width: 70px; }.cart-line__price { grid-column: 2; display: flex; align-items: center; gap: 8px; text-align: left; }.cart-line__price span { font-size: .64rem; }.remove-item { grid-column: 3; grid-row: 1; }
   .form-grid { grid-template-columns: 1fr; }
-  .account-layout { grid-template-columns: 1fr; }.account-nav { position: static; grid-template-columns: repeat(3, 1fr); }.account-identity { grid-column: 1 / -1; }.account-nav__link { text-align: center; }.wallet-row { grid-template-columns: 34px minmax(0, 1fr); }.wallet-row__actions { grid-column: 2; justify-content: flex-end; }.wallet-edit { grid-template-columns: 1fr; }
+  .account-layout { grid-template-columns: 1fr; }.account-nav { position: static; grid-template-columns: repeat(2, minmax(0, 1fr)); }.account-identity { grid-column: 1 / -1; }.account-nav__link { text-align: center; }.purchase-order__top { align-items: start; }.wallet-row { grid-template-columns: 34px minmax(0, 1fr); }.wallet-row__actions { grid-column: 2; justify-content: flex-end; }.wallet-edit { grid-template-columns: 1fr; }
   .site-footer { padding: 24px 20px 14px; }.site-footer__top { align-items: start; flex-direction: column; }.footer-links { flex-wrap: wrap; }.demo-controls__body { align-items: stretch; flex-direction: column; }.demo-controls__body label { width: 100%; }
 }
 

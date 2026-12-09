@@ -3,7 +3,7 @@
 ## Organização
 
 - `src/app/router.tsx`: rotas TanStack Router, parâmetros pesquisáveis e proteção de telas autenticadas.
-- `src/pages/`: catálogo, detalhe, carrinho, checkout/recibo, login/cadastro, perfil e carteiras.
+- `src/pages/`: catálogo, detalhe, carrinho, checkout/recibo, login/cadastro, perfil, compras e carteiras.
 - `src/lib/services.ts`: contratos consumidos pela interface; chamadas Axios em `src/lib/api.ts`.
 - `src/lib/query-client.ts`: configuração TanStack Query; `src/lib/realtime.ts`: ciclo de vida do Socket.IO.
 - `src/mocks/handlers.ts`: endpoints REST, estado de demonstração e transporte WebSocket compatível com Socket.IO.
@@ -21,7 +21,7 @@ Todas as rotas usam a origem atual e o prefixo `/api`. Axios envia `x-kurio-visi
 | Favoritos | `GET /favorites`, `POST /favorites/:id`, `DELETE /favorites/:id` | Exigem sessão e são separados por usuário. A inclusão no catálogo é otimista e reverte em caso de erro. |
 | Carrinho | `GET /cart`, `POST /cart/items`, `PATCH /cart/items/:id`, `DELETE /cart/items/:id`, `POST /cart/coupon`, `DELETE /cart/coupon` | Carrinho visitante usa identificador próprio; no login, os itens são mesclados com o do usuário e limitados pelo estoque. A resposta inclui linhas e totais. |
 | Cotação | `POST /checkout/quote` | Revalida preço, estoque e cupom e calcula subtotal, desconto, taxa, total e versão. Conflito de preço/estoque pede uma nova revisão. |
-| Pedidos | `POST /orders`, `GET /orders/:id` | `POST` exige `Idempotency-Key`. Reutilizar a chave com o mesmo conteúdo recupera o pedido; conteúdo diferente conflita. O recibo é snapshot do pedido. |
+| Pedidos | `POST /orders`, `GET /orders`, `GET /orders/:id` | Exigem sessão e retornam somente pedidos do colecionador atual. `POST` exige `Idempotency-Key`; reutilizar a chave com o mesmo conteúdo recupera o pedido, conteúdo diferente conflita. O recibo é snapshot do pedido. |
 | Perfil | `GET /profile`, `PATCH /profile`, `PATCH /profile/password` | Atualiza nome, e-mail, iniciais do avatar e senha; hash não aparece no objeto público. |
 | Carteiras | `GET /wallets`, `POST /wallets`, `PATCH /wallets/:id`, `DELETE /wallets/:id` | Endereços fictícios; cadastro valida nome, endereço e rede. Uma carteira pode ser principal. |
 | Demonstração | `PATCH /dev/scenario`, `POST /dev/reset` | Seleciona cenários reprodutíveis e restaura integralmente os fixtures. Só é disponibilizado pelo servidor MSW. |
@@ -32,7 +32,7 @@ O token simulado e o colecionador público ficam em `localStorage`; senha não �
 
 TanStack Query usa `staleTime` global de 20 segundos, uma nova tentativa para consultas e nenhuma repetição de mutations. O catálogo inclui todos os filtros na chave e encaminha o `AbortSignal` do Query ao Axios, descartando consultas antigas. Cotação não repete automaticamente em conflito: o usuário precisa conferir e confirmar novamente. Favoritos aplicam alteração otimista e rollback. Preço e totais de ETH viajam como strings; os mocks calculam unidades com `BigInt`.
 
-O carrinho e as entidades do mock persistem no IndexedDB para refresh. Cada reset restaura usuários, catálogo, favoritos, carrinhos, carteiras, pedidos e cenário padrão. O pedido mantém snapshot de nome, preço, quantidade, taxa e total para que alterações futuras no catálogo não mudem o recibo.
+O carrinho e as entidades do mock persistem no IndexedDB para refresh. Cada reset restaura usuários, catálogo, favoritos, carrinhos, carteiras, pedidos e cenário padrão. Cada novo pedido armazena o identificador do usuário dono; pedidos antigos sem esse campo são associados pelo e-mail da conta. O pedido mantém snapshot de nome, preço, quantidade, taxa e total para que alterações futuras no catálogo não mudem o recibo. A página de compras lista os pedidos do usuário em ordem cronológica inversa e mantém o link para o recibo.
 
 ## Socket.IO e reconciliação
 
